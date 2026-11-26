@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Edit book')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('books')}"></header>
+<main class="container page page--narrow">
+  <div th:replace="~{fragments :: alerts}"></div>
+  <a class="back" th:href="@{/books}">← Back to catalogue</a>
+  <section class="card">
+    <h1>Edit book</h1>
+    <p class="muted small" th:text="${book.totalCopies - book.availableCopies} + ' copy/copies currently on loan'"></p>
+    <form class="form" th:action="@{/books/{id}(id=${book.id})}" method="post">
+      <label>Title <input class="input" name="title" th:value="${book.title}" required maxlength="200"></label>
+      <label>Author <input class="input" name="author" th:value="${book.author}" required maxlength="120"></label>
+      <div class="form__row">
+        <label>ISBN <input class="input" name="isbn" th:value="${book.isbn}" required maxlength="20"></label>
+        <label>Category <input class="input" name="category" th:value="${book.category}" required maxlength="60"></label>
+      </div>
+      <div class="form__row">
+        <label>Published year <input class="input" type="number" name="publishedYear" th:value="${book.publishedYear}" min="1000" max="2100"></label>
+        <label>Total copies <input class="input" type="number" name="totalCopies" th:value="${book.totalCopies}" min="1" required></label>
+      </div>
+      <button class="btn btn--primary" type="submit">Save changes</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

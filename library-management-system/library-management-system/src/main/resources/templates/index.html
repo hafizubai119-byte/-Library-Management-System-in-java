@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('home')}"></header>
+<main class="container page">
+  <div th:replace="~{fragments :: alerts}"></div>
+  <section class="hero">
+    <div>
+      <h1>Library dashboard</h1>
+      <p class="muted">A live overview of your catalogue, members and loans.</p>
+    </div>
+    <a class="btn btn--primary" th:href="@{/loans}">Issue a book</a>
+  </section>
+
+  <section class="stats">
+    <div class="card stat"><span class="stat__label">Book titles</span><span class="stat__value" th:text="${stats.titles}">0</span></div>
+    <div class="card stat"><span class="stat__label">Copies available</span>
+      <span class="stat__value" th:text="${stats.availableCopies} + ' / ' + ${stats.copies}">0</span></div>
+    <div class="card stat"><span class="stat__label">Members</span><span class="stat__value" th:text="${stats.members}">0</span></div>
+    <div class="card stat"><span class="stat__label">Active loans</span><span class="stat__value" th:text="${stats.activeLoans}">0</span></div>
+    <div class="card stat stat--warn"><span class="stat__label">Overdue</span><span class="stat__value" th:text="${stats.overdue}">0</span></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Recent activity</h2><a class="link" th:href="@{/loans}">View all loans →</a></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${recent}">
+            <td th:text="${l.book.title}">Book</td>
+            <td th:text="${l.member.name}">Member</td>
+            <td th:text="${#temporals.format(l.issuedAt,'dd MMM yyyy')}">date</td>
+            <td th:text="${#temporals.format(l.dueDate,'dd MMM yyyy')}">date</td>
+            <td><span class="pill" th:classappend="'pill--' + ${l.status}" th:text="${l.status}">active</span></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(recent)}"><td colspan="5" class="empty-cell">No loans yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Members')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('members')}"></header>
+<main class="container page">
+  <div th:replace="~{fragments :: alerts}"></div>
+  <section class="hero">
+    <div><h1>Members</h1><p class="muted">Register readers and manage their accounts.</p></div>
+    <button class="btn btn--primary" type="button" data-open="memberModal">+ New member</button>
+  </section>
+
+  <section class="card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Joined</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="m : ${members}">
+            <td><span class="member"><span class="avatar" th:text="${m.initials}">AB</span><strong th:text="${m.name}">Name</strong></span></td>
+            <td th:text="${m.email}">mail</td>
+            <td th:text="${m.phone} ?: '—'">phone</td>
+            <td th:text="${#temporals.format(m.joinedAt,'dd MMM yyyy')}">date</td>
+            <td class="num">
+              <form th:action="@{/members/{id}/delete(id=${m.id})}" method="post" data-confirm="Remove this member?">
+                <button class="icon-link" type="submit" title="Remove">🗑</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(members)}"><td colspan="5" class="empty-cell">No members yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="memberModal" hidden>
+  <div class="modal__panel card" role="dialog" aria-modal="true" aria-labelledby="memberTitle">
+    <div class="modal__head"><h2 id="memberTitle">Register member</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+    <form class="form" th:action="@{/members}" method="post">
+      <label>Full name <input class="input" name="name" required maxlength="100" autocomplete="name"></label>
+      <label>Email <input class="input" type="email" name="email" required maxlength="120"></label>
+      <label>Phone (optional) <input class="input" name="phone" maxlength="25" autocomplete="tel"></label>
+      <button class="btn btn--primary btn--block" type="submit">Register</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

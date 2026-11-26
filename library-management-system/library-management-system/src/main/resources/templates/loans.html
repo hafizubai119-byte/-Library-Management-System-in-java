@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Loans')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('loans')}"></header>
+<main class="container page">
+  <div th:replace="~{fragments :: alerts}"></div>
+  <section class="hero">
+    <div><h1>Loans</h1>
+      <p class="muted" th:text="'Books are issued for ' + ${loanDays} + ' days. Late fine: $0.50 per day.'"></p></div>
+  </section>
+
+  <section class="card">
+    <h2>Issue a book</h2>
+    <form class="form form--inline" th:action="@{/loans}" method="post">
+      <label>Book
+        <select class="input" name="bookId" required>
+          <option value="" disabled selected>Select an available book</option>
+          <option th:each="b : ${availableBooks}" th:value="${b.id}" th:text="${b.title} + ' (' + ${b.availableCopies} + ' left)'"></option>
+        </select>
+      </label>
+      <label>Member
+        <select class="input" name="memberId" required>
+          <option value="" disabled selected>Select a member</option>
+          <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.name}"></option>
+        </select>
+      </label>
+      <button class="btn btn--primary" type="submit">Issue book</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>All loans</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" data-filter="all" type="button">All</button>
+        <button class="tab" data-filter="active" type="button">Active</button>
+        <button class="tab" data-filter="overdue" type="button">Overdue</button>
+        <button class="tab" data-filter="returned" type="button">Returned</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table" id="loanTable">
+        <thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th><th class="num">Fine</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${loans}" th:attr="data-status=${l.status}">
+            <td th:text="${l.book.title}">Book</td>
+            <td th:text="${l.member.name}">Member</td>
+            <td th:text="${#temporals.format(l.issuedAt,'dd MMM yyyy')}">date</td>
+            <td th:text="${#temporals.format(l.dueDate,'dd MMM yyyy')}">date</td>
+            <td><span class="pill" th:classappend="'pill--' + ${l.status}" th:text="${l.status}">active</span></td>
+            <td class="num" th:classappend="${l.fineAmount.signum() > 0} ? 'neg'"
+                th:text="${l.fineAmount.signum() > 0} ? '$' + ${#numbers.formatDecimal(l.fineAmount,1,'COMMA',2,'POINT')} : '—'">—</td>
+            <td class="num">
+              <form th:if="${!l.returned}" th:action="@{/loans/{id}/return(id=${l.id})}" method="post">
+                <button class="btn btn--sm btn--success" type="submit">Return</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(loans)}"><td colspan="7" class="empty-cell">No loans recorded yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Books')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('books')}"></header>
+<main class="container page">
+  <div th:replace="~{fragments :: alerts}"></div>
+  <section class="hero">
+    <div><h1>Book catalogue</h1><p class="muted">Search, add and manage your collection.</p></div>
+    <button class="btn btn--primary" type="button" data-open="bookModal">+ Add book</button>
+  </section>
+
+  <form class="toolbar" method="get" th:action="@{/books}" id="filterForm">
+    <input class="input" type="search" name="q" th:value="${q}" placeholder="Search title, author or ISBN…" aria-label="Search books">
+    <select class="input input--sm" name="category" id="categoryFilter" aria-label="Filter by category">
+      <option value="">All categories</option>
+      <option th:each="c : ${categories}" th:value="${c}" th:text="${c}" th:selected="${c == category}"></option>
+    </select>
+    <button class="btn btn--ghost" type="submit">Search</button>
+  </form>
+
+  <section class="grid">
+    <article class="card book" th:each="b : ${books}">
+      <div class="book__cover" th:text="${#strings.substring(b.title,0,1)}">B</div>
+      <div class="book__body">
+        <span class="badge" th:text="${b.category}">Category</span>
+        <h3 class="book__title" th:text="${b.title}">Title</h3>
+        <p class="muted small" th:text="${b.author} + (${b.publishedYear} != null ? ' · ' + ${b.publishedYear} : '')">Author</p>
+        <p class="muted small">ISBN <span th:text="${b.isbn}">000</span></p>
+        <div class="book__foot">
+          <span class="pill" th:classappend="${b.available} ? 'pill--active' : 'pill--overdue'"
+                th:text="${b.available} ? ${b.availableCopies} + ' of ' + ${b.totalCopies} + ' available' : 'All copies on loan'">x</span>
+          <span class="book__actions">
+            <a class="icon-link" th:href="@{/books/{id}/edit(id=${b.id})}" title="Edit">✎</a>
+            <form th:action="@{/books/{id}/delete(id=${b.id})}" method="post" data-confirm="Delete this book?">
+              <button class="icon-link" type="submit" title="Delete">🗑</button>
+            </form>
+          </span>
+        </div>
+      </div>
+    </article>
+    <div class="empty" th:if="${#lists.isEmpty(books)}">No books match your search.</div>
+  </section>
+</main>
+
+<div class="modal" id="bookModal" hidden>
+  <div class="modal__panel card" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+    <div class="modal__head"><h2 id="bookTitle">Add a book</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+    <form class="form" th:action="@{/books}" method="post">
+      <label>Title <input class="input" name="title" required maxlength="200"></label>
+      <label>Author <input class="input" name="author" required maxlength="120"></label>
+      <div class="form__row">
+        <label>ISBN <input class="input" name="isbn" required maxlength="20"></label>
+        <label>Category <input class="input" name="category" required maxlength="60" list="catList"></label>
+      </div>
+      <datalist id="catList"><option th:each="c : ${categories}" th:value="${c}"></option></datalist>
+      <div class="form__row">
+        <label>Published year <input class="input" type="number" name="publishedYear" min="1000" max="2100"></label>
+        <label>Copies <input class="input" type="number" name="totalCopies" min="1" value="1" required></label>
+      </div>
+      <button class="btn btn--primary btn--block" type="submit">Save book</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>
